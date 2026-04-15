@@ -12,13 +12,15 @@ public class Dashboard extends JFrame {
 
         setTitle("Hostel Management System");
 
-        // 🌟 Look & Feel
         try {
             UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         } catch(Exception e) {}
 
         cl = new CardLayout();
+
+        // 🌟 MAIN CONTENT WRAPPER (CARD STYLE)
         mainPanel = new JPanel(cl);
+        mainPanel.setBackground(new Color(240,244,250));
 
         mainPanel.add(new AddStudentPanel(this), "ADD");
         mainPanel.add(new ViewStudentPanel(this), "VIEW");
@@ -26,27 +28,40 @@ public class Dashboard extends JFrame {
         mainPanel.add(new FeesPanel(this), "FEES");
         mainPanel.add(new UpdateDeletePanel(this), "UPDATE");
 
-        // 🔵 HEADER
-        JLabel header = new JLabel("HOSTEL MANAGEMENT DASHBOARD", JLabel.CENTER);
-        header.setFont(new Font("Arial", Font.BOLD, 20));
-        header.setForeground(Color.WHITE);
-        header.setOpaque(true);
-        header.setBackground(new Color(0,102,204));
-        header.setPreferredSize(new Dimension(100,50));
+        // 🔥 HEADER (GLASS + GRADIENT)
+        JPanel header = new JPanel() {
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g;
+                GradientPaint gp = new GradientPaint(
+                        0, 0, new Color(25,118,210),
+                        getWidth(), 0, new Color(0,200,255)
+                );
+                g2.setPaint(gp);
+                g2.fillRect(0,0,getWidth(),getHeight());
+            }
+        };
 
-        // 🎨 SIDEBAR
+        header.setLayout(new BorderLayout());
+        header.setPreferredSize(new Dimension(100,60));
+
+        JLabel title = new JLabel("HOSTEL MANAGEMENT DASHBOARD", JLabel.CENTER);
+        title.setForeground(Color.WHITE);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 22));
+
+        header.add(title);
+
+        // 🔥 SIDEBAR (SOFT MODERN)
         JPanel side = new JPanel();
-        side.setLayout(new GridLayout(6,1,10,10));
-        side.setBackground(new Color(20,20,20));
-        side.setBorder(BorderFactory.createEmptyBorder(20,10,20,10));
+        side.setLayout(new GridLayout(6,1,12,12));
+        side.setBackground(new Color(15,23,42)); // dark blue tone
+        side.setBorder(BorderFactory.createEmptyBorder(20,15,20,15));
 
-        // 🔘 BUTTONS (Different Colors)
-        JButton add = createButton("Add Student", new Color(0,153,76));
-        JButton view = createButton("View Students", new Color(0,102,204));
-        JButton search = createButton("Search", new Color(153,0,153));
-        JButton fees = createButton("Fees", new Color(255,140,0));
-        JButton update = createButton("Update/Delete", new Color(220,20,60));
-        JButton logout = createButton("Logout", new Color(105,105,105));
+        JButton add = createModernBtn("➕ Add Student");
+        JButton view = createModernBtn("📋 View");
+        JButton search = createModernBtn("🔍 Search");
+        JButton fees = createModernBtn("💰 Fees");
+        JButton update = createModernBtn("✏ Manage");
+        JButton logout = createModernBtn("🚪 Logout");
 
         side.add(add);
         side.add(view);
@@ -67,26 +82,37 @@ public class Dashboard extends JFrame {
             dispose();
         });
 
+        // 🔥 LAYOUT
         setLayout(new BorderLayout());
         add(header, BorderLayout.NORTH);
         add(side, BorderLayout.WEST);
         add(mainPanel, BorderLayout.CENTER);
 
-        setSize(1000,550);
+        setSize(1150,650);
         setLocationRelativeTo(null);
         setVisible(true);
     }
 
-    // 🎨 BUTTON DESIGN METHOD
-    JButton createButton(String text, Color color) {
+    // 🎨 MODERN BUTTON
+    JButton createModernBtn(String text) {
 
         JButton btn = new JButton(text);
-
         btn.setFocusPainted(false);
         btn.setForeground(Color.WHITE);
-        btn.setBackground(color);
-        btn.setFont(new Font("Arial", Font.BOLD, 14));
+        btn.setBackground(new Color(30,41,59));
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
+
+        // 🔥 HOVER EFFECT
+        btn.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                btn.setBackground(new Color(0,153,255));
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                btn.setBackground(new Color(30,41,59));
+            }
+        });
 
         return btn;
     }

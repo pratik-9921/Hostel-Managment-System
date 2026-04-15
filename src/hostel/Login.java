@@ -12,55 +12,89 @@ public class Login extends JFrame {
 
         setTitle("Hostel Management Login");
 
-        // 🌟 Look and Feel (Modern)
+        // 🌟 Look & Feel
         try {
             UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         } catch(Exception e) {}
 
-        // 🌟 Main Panel (Center)
-        JPanel mainPanel = new JPanel(new GridBagLayout());
-        mainPanel.setBackground(new Color(230, 240, 255)); // light blue
+        // 🖼️ BACKGROUND IMAGE
+        ImageIcon bg = new ImageIcon("C:/Users/prati/eclipse-workspace/HostelManagementSystem/src/hostel/SNJB.jpg");
 
-        // 🌟 Card Panel (Login Box)
+        JPanel mainPanel = new JPanel() {
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.drawImage(bg.getImage(), 0, 0, getWidth(), getHeight(), this);
+            }
+        };
+
+        mainPanel.setLayout(new GridBagLayout());
+
+        // 🔲 SIMPLE GLASS CARD
         JPanel card = new JPanel();
-        card.setLayout(new GridLayout(5,1,10,10));
-        card.setBackground(Color.WHITE);
-        card.setBorder(BorderFactory.createEmptyBorder(30,30,30,30));
+        card.setLayout(new GridBagLayout());
+        card.setBackground(new Color(255,255,255,190)); // light transparent
+        card.setBorder(BorderFactory.createEmptyBorder(35,45,35,45));
 
-        // 🌟 Title
-        JLabel title = new JLabel("Hostel Management System", JLabel.CENTER);
-        title.setFont(new Font("Arial", Font.BOLD, 18));
-        title.setForeground(new Color(0,102,204));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(15,15,15,15);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // 🌟 Fields
-        user = new JTextField();
-        pass = new JPasswordField();
+        // 🏷 TITLE
+        JLabel title = new JLabel("Hostel System Login", JLabel.CENTER);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        title.setForeground(new Color(40,40,60));
+
+        // 🔤 INPUT FIELDS (BIGGER)
+        user = new JTextField(15);
+        pass = new JPasswordField(15);
+
+        user.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        pass.setFont(new Font("Segoe UI", Font.PLAIN, 16));
 
         user.setBorder(BorderFactory.createTitledBorder("Username"));
         pass.setBorder(BorderFactory.createTitledBorder("Password"));
 
-        // 🌟 Button
-        JButton login = new JButton("Login");
+        // 🔘 BUTTON
+        JButton login = new JButton("LOGIN");
+        login.setFont(new Font("Segoe UI", Font.BOLD, 16));
         login.setBackground(new Color(0,102,204));
         login.setForeground(Color.WHITE);
         login.setFocusPainted(false);
+        login.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        // 🌟 Add components
-        card.add(title);
-        card.add(user);
-        card.add(pass);
-        card.add(login);
+        // Hover effect
+        login.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                login.setBackground(new Color(0,140,255));
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                login.setBackground(new Color(0,102,204));
+            }
+        });
+
+        // 📦 ADD COMPONENTS
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        card.add(title, gbc);
+
+        gbc.gridy++;
+        card.add(user, gbc);
+
+        gbc.gridy++;
+        card.add(pass, gbc);
+
+        gbc.gridy++;
+        card.add(login, gbc);
 
         mainPanel.add(card);
 
         add(mainPanel);
 
-        setSize(400,300);
+        setSize(500,400);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setVisible(true);
 
-        // 🔑 Login Logic
+        // 🔑 LOGIN LOGIC (UNCHANGED)
         login.addActionListener(e -> {
 
             if(user.getText().equals("admin") && pass.getText().equals("1234")) {

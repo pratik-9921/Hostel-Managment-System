@@ -1,6 +1,7 @@
 package hostel;
 
 import javax.swing.*;
+import javax.swing.border.*;
 import java.awt.*;
 import java.sql.*;
 
@@ -9,89 +10,99 @@ public class UpdateDeletePanel extends JPanel {
     JTextField id, name, phone, room, paid;
     JComboBox<String> course, hostel;
 
+    JButton loadBtn, updateBtn, deleteBtn, clearBtn;
+
     public UpdateDeletePanel(Dashboard frame) {
 
-        setLayout(new BorderLayout());
+        setLayout(new GridBagLayout());
+        setBackground(new Color(230, 235, 240));
 
-        // 🔵 TITLE PANEL
-        JPanel top = new JPanel();
-        top.setBackground(new Color(0,102,204));
+        JPanel card = new JPanel(new GridBagLayout());
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(180, 190, 200), 1),
+                BorderFactory.createEmptyBorder(45, 50, 45, 50)
+        ));
 
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 15, 10, 15);
+
+        Color darkTextColor = new Color(44, 62, 80);
+        Font labelFont = new Font("Segoe UI", Font.BOLD, 15);
+        Font fieldFont = new Font("Segoe UI", Font.PLAIN, 15);
+
+        // TITLE
         JLabel title = new JLabel("Update / Delete Student");
-        title.setForeground(Color.WHITE);
-        title.setFont(new Font("Arial", Font.BOLD, 18));
+        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        title.setForeground(darkTextColor);
 
-        top.add(title);
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        gbc.insets = new Insets(0, 0, 40, 0);
+        card.add(title, gbc);
 
-        // 📋 FORM PANEL
-        JPanel form = new JPanel(new GridLayout(7,2,10,10));
-        form.setBorder(BorderFactory.createEmptyBorder(20,40,20,40));
+        // FIELDS
+        id = createStyledField(fieldFont);
+        name = createStyledField(fieldFont);
+        phone = createStyledField(fieldFont);
+        room = createStyledField(fieldFont);
+        paid = createStyledField(fieldFont);
 
-        id = new JTextField();
-        name = new JTextField();
-        phone = new JTextField();
-        room = new JTextField();
-        paid = new JTextField();
+        course = createStyledCombo(new String[]{
+                "Engineering", "Pharmacy", "BHMS", "Polytechnic"
+        }, fieldFont);
 
-        course = new JComboBox<>(new String[]{
-            "Engineering","Pharmacy","BHMS","Polytechnic"
-        });
+        hostel = createStyledCombo(new String[]{
+                "Bafna boys hostel", "RMD boys hostel",
+                "Lunkad boys hotel", "Girls delux hostel"
+        }, fieldFont);
 
-        hostel = new JComboBox<>(new String[]{
-            "Bafna boys hostel","RMD boys hostel",
-            "Lunkad boys hotel","Girls delux hostel"
-        });
+        gbc.gridwidth = 1;
+        gbc.insets = new Insets(12, 10, 12, 10);
 
-        form.add(new JLabel("Enter Student ID:")); form.add(id);
-        form.add(new JLabel("Name:")); form.add(name);
-        form.add(new JLabel("Phone:")); form.add(phone);
-        form.add(new JLabel("Course:")); form.add(course);
-        form.add(new JLabel("Hostel:")); form.add(hostel);
-        form.add(new JLabel("Room No:")); form.add(room);
-        form.add(new JLabel("Paid Fee:")); form.add(paid);
+        addRow(card, gbc, 1, "Student ID", id, labelFont, darkTextColor);
+        addRow(card, gbc, 2, "Full Name", name, labelFont, darkTextColor);
+        addRow(card, gbc, 3, "Contact No", phone, labelFont, darkTextColor);
+        addRow(card, gbc, 4, "Course", course, labelFont, darkTextColor);
+        addRow(card, gbc, 5, "Hostel Name", hostel, labelFont, darkTextColor);
+        addRow(card, gbc, 6, "Room No", room, labelFont, darkTextColor);
+        addRow(card, gbc, 7, "Fees Paid", paid, labelFont, darkTextColor);
 
-        // 🔘 BUTTON PANEL
-        JPanel buttons = new JPanel();
+        // BUTTONS
+        loadBtn = createSolidBtn("Load Data", new Color(21, 101, 192));
+        updateBtn = createSolidBtn("Update", new Color(27, 94, 32));
+        deleteBtn = createSolidBtn("Delete", new Color(183, 28, 28));
+        clearBtn = createSolidBtn("Clear", new Color(69, 90, 100));
 
-        JButton load = new JButton("Load Data");
-        JButton update = new JButton("Update");
-        JButton delete = new JButton("Delete");
-        JButton clear = new JButton("Clear");
+        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
+        btnPanel.setBackground(Color.WHITE);
 
-        buttons.add(load);
-        buttons.add(update);
-        buttons.add(delete);
-        buttons.add(clear);
+        btnPanel.add(loadBtn);
+        btnPanel.add(updateBtn);
+        btnPanel.add(deleteBtn);
+        btnPanel.add(clearBtn);
 
-        // 🧾 INSTRUCTIONS
-        JTextArea info = new JTextArea(
-            "Instructions:\n" +
-            "1. Enter Student ID\n" +
-            "2. Click 'Load Data'\n" +
-            "3. Edit fields\n" +
-            "4. Click Update OR Delete"
-        );
-        info.setEditable(false);
-        info.setBackground(new Color(240,240,240));
+        gbc.gridy = 8; gbc.gridwidth = 2;
+        gbc.insets = new Insets(35, 0, 0, 0);
+        card.add(btnPanel, gbc);
 
-        add(top, BorderLayout.NORTH);
-        add(form, BorderLayout.CENTER);
-        add(buttons, BorderLayout.SOUTH);
-        add(info, BorderLayout.EAST);
+        add(card);
 
-        // 🔍 LOAD DATA
-        load.addActionListener(e -> {
+        // ================= LOGIC =================
+
+        // LOAD
+        loadBtn.addActionListener(e -> {
             try {
                 Connection con = DBConnection.getConnection();
 
                 PreparedStatement pst = con.prepareStatement(
-                    "SELECT * FROM student WHERE student_id=?"
+                        "SELECT * FROM student WHERE student_id=?"
                 );
 
                 pst.setInt(1, Integer.parseInt(id.getText()));
+
                 ResultSet rs = pst.executeQuery();
 
-                if(rs.next()) {
+                if (rs.next()) {
                     name.setText(rs.getString("student_name"));
                     phone.setText(rs.getString("phone"));
                     room.setText(String.valueOf(rs.getInt("room_no")));
@@ -100,33 +111,32 @@ public class UpdateDeletePanel extends JPanel {
                     course.setSelectedItem(rs.getString("course"));
                     hostel.setSelectedItem(rs.getString("hostel_name"));
                 } else {
-                    JOptionPane.showMessageDialog(this,"Student Not Found ❌");
+                    JOptionPane.showMessageDialog(this, "Student Not Found ❌");
                 }
 
-            } catch(Exception ex) {
+            } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage());
             }
         });
 
-        // ✏️ UPDATE
-        update.addActionListener(e -> {
+        // UPDATE
+        updateBtn.addActionListener(e -> {
             try {
                 Connection con = DBConnection.getConnection();
 
                 String hostelName = hostel.getSelectedItem().toString();
 
                 int totalFee = 0;
-
-                if(hostelName.equals("Bafna boys hostel")) totalFee = 52500;
-                else if(hostelName.equals("RMD boys hostel")) totalFee = 72500;
-                else if(hostelName.equals("Lunkad boys hotel")) totalFee = 50000;
-                else if(hostelName.equals("Girls delux hostel")) totalFee = 70000;
+                if (hostelName.equals("Bafna boys hostel")) totalFee = 52500;
+                else if (hostelName.equals("RMD boys hostel")) totalFee = 72500;
+                else if (hostelName.equals("Lunkad boys hotel")) totalFee = 50000;
+                else totalFee = 70000;
 
                 int paidFee = Integer.parseInt(paid.getText());
                 int remaining = totalFee - paidFee;
 
                 PreparedStatement pst = con.prepareStatement(
-                    "UPDATE student SET student_name=?, phone=?, course=?, hostel_name=?, room_no=?, total_fee=?, paid_fee=?, remaining_fee=? WHERE student_id=?"
+                        "UPDATE student SET student_name=?,phone=?,course=?,hostel_name=?,room_no=?,total_fee=?,paid_fee=?,remaining_fee=? WHERE student_id=?"
                 );
 
                 pst.setString(1, name.getText());
@@ -141,53 +151,102 @@ public class UpdateDeletePanel extends JPanel {
 
                 pst.executeUpdate();
 
-                JOptionPane.showMessageDialog(this,"Updated Successfully ✅");
+                JOptionPane.showMessageDialog(this, "Updated Successfully ✅");
 
+                // 🔥 refresh view
                 ((ViewStudentPanel)frame.mainPanel.getComponent(1)).loadData();
                 ((FeesPanel)frame.mainPanel.getComponent(3)).loadData();
 
-            } catch(Exception ex) {
+            } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage());
             }
         });
 
-        // ❌ DELETE
-        delete.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(this,
-                "Are you sure you want to delete this student?",
-                "Confirm Delete",
-                JOptionPane.YES_NO_OPTION
-            );
+        // DELETE
+        deleteBtn.addActionListener(e -> {
+            try {
+                Connection con = DBConnection.getConnection();
 
-            if(confirm == JOptionPane.YES_OPTION) {
-                try {
-                    Connection con = DBConnection.getConnection();
-
-                    PreparedStatement pst = con.prepareStatement(
+                PreparedStatement pst = con.prepareStatement(
                         "DELETE FROM student WHERE student_id=?"
-                    );
+                );
 
-                    pst.setInt(1, Integer.parseInt(id.getText()));
-                    pst.executeUpdate();
+                pst.setInt(1, Integer.parseInt(id.getText()));
+                pst.executeUpdate();
 
-                    JOptionPane.showMessageDialog(this,"Deleted Successfully ❌");
+                JOptionPane.showMessageDialog(this, "Deleted Successfully ❌");
 
-                    ((ViewStudentPanel)frame.mainPanel.getComponent(1)).loadData();
-                    ((FeesPanel)frame.mainPanel.getComponent(3)).loadData();
+                // 🔥 refresh view
+                ((ViewStudentPanel)frame.mainPanel.getComponent(1)).loadData();
+                ((FeesPanel)frame.mainPanel.getComponent(3)).loadData();
 
-                } catch(Exception ex) {
-                    JOptionPane.showMessageDialog(this, ex.getMessage());
-                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
             }
         });
 
-        // 🔄 CLEAR
-        clear.addActionListener(e -> {
+        // CLEAR
+        clearBtn.addActionListener(e -> {
             id.setText("");
             name.setText("");
             phone.setText("");
             room.setText("");
             paid.setText("");
         });
+    }
+
+    private void addRow(JPanel panel, GridBagConstraints gbc, int y,
+                        String labelText, JComponent field,
+                        Font font, Color textColor) {
+
+        gbc.gridy = y;
+        gbc.gridx = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+
+        JLabel lbl = new JLabel(labelText + " :");
+        lbl.setFont(font);
+        lbl.setForeground(textColor);
+
+        panel.add(lbl, gbc);
+
+        gbc.gridx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+
+        field.setPreferredSize(new Dimension(350, 42));
+        panel.add(field, gbc);
+    }
+
+    private JTextField createStyledField(Font font) {
+        JTextField t = new JTextField();
+        t.setFont(font);
+        t.setForeground(new Color(33, 33, 33));
+        t.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(180, 180, 180), 1),
+                BorderFactory.createEmptyBorder(5, 12, 5, 12)
+        ));
+        return t;
+    }
+
+    // 🔥 FIXED COMBOBOX (NO UI BREAK)
+    private JComboBox<String> createStyledCombo(String[] items, Font font) {
+        JComboBox<String> cb = new JComboBox<>(items);
+        cb.setFont(font);
+        cb.setBackground(Color.WHITE);
+        return cb;
+    }
+
+    private JButton createSolidBtn(String text, Color bg) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        btn.setForeground(Color.WHITE);
+        btn.setBackground(bg);
+        btn.setFocusPainted(false);
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(bg.darker(), 1),
+                BorderFactory.createEmptyBorder(10, 25, 10, 25)
+        ));
+        return btn;
     }
 }

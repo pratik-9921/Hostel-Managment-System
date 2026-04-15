@@ -1,6 +1,7 @@
 package hostel;
 
 import javax.swing.*;
+import javax.swing.border.*;
 import java.awt.*;
 import java.sql.*;
 
@@ -12,78 +13,111 @@ public class AddStudentPanel extends JPanel {
     public AddStudentPanel(Dashboard frame) {
 
         setLayout(new GridBagLayout());
-        setBackground(new Color(230,240,255));
+        setBackground(new Color(230, 235, 240));
 
         JPanel card = new JPanel(new GridBagLayout());
         card.setBackground(Color.WHITE);
-        card.setBorder(BorderFactory.createEmptyBorder(20,40,20,40));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(180, 190, 200), 1),
+                BorderFactory.createEmptyBorder(40, 50, 40, 50)
+        ));
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10,10,10,10);
+        gbc.insets = new Insets(10, 15, 10, 15);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        Font font = new Font("Arial", Font.BOLD, 14);
+        Color darkTextColor = new Color(44, 62, 80);
+        Font labelFont = new Font("Segoe UI", Font.BOLD, 15);
+        Font fieldFont = new Font("Segoe UI", Font.PLAIN, 15);
 
-        id = new JTextField();
-        id.setEditable(false);
-
-        name = new JTextField();
-        phone = new JTextField();
-        room = new JTextField();
-        paid = new JTextField();
-
-        course = new JComboBox<>(new String[]{
-            "Engineering","Pharmacy","BHMS","Polytechnic"
-        });
-
-        hostel = new JComboBox<>(new String[]{
-            "Bafna boys hostel","RMD boys hostel",
-            "Lunkad boys hotel","Girls delux hostel"
-        });
-
-        addField(card, gbc, 0, "Student ID", id, font);
-        addField(card, gbc, 1, "Name", name, font);
-        addField(card, gbc, 2, "Phone", phone, font);
-        addField(card, gbc, 3, "Course", course, font);
-        addField(card, gbc, 4, "Hostel", hostel, font);
-        addField(card, gbc, 5, "Room", room, font);
-        addField(card, gbc, 6, "Paid Fee", paid, font);
-
-        JButton addBtn = new JButton("Add Student");
-        addBtn.setBackground(new Color(0,102,204));
-        addBtn.setForeground(Color.WHITE);
-        addBtn.setFont(new Font("Arial", Font.BOLD, 16));
+        // TITLE
+        JLabel title = new JLabel("Add New Student", JLabel.CENTER);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        title.setForeground(darkTextColor);
 
         gbc.gridx = 0;
-        gbc.gridy = 7;
+        gbc.gridy = 0;
         gbc.gridwidth = 2;
+        gbc.insets = new Insets(0, 0, 35, 0);
+        card.add(title, gbc);
+
+        // FIELDS
+        id = createStyledField(fieldFont, false);
+        id.setBackground(new Color(245,245,245));
+
+        name = createStyledField(fieldFont, true);
+        phone = createStyledField(fieldFont, true);
+        room = createStyledField(fieldFont, true);
+        paid = createStyledField(fieldFont, true);
+
+        // 🔥 IMPORTANT FIX (enable typing)
+        phone.setEditable(true);
+        phone.setEnabled(true);
+
+        // 🔥 OPTIONAL (only numbers allowed)
+        phone.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyTyped(java.awt.event.KeyEvent evt) {
+                char c = evt.getKeyChar();
+                if (!Character.isDigit(c) && c != '\b') {
+                    evt.consume();
+                }
+            }
+        });
+
+        course = createStyledCombo(new String[]{
+                "Engineering", "Pharmacy", "BHMS", "Polytechnic"
+        }, fieldFont);
+
+        hostel = createStyledCombo(new String[]{
+                "Bafna boys hostel", "RMD boys hostel",
+                "Lunkad boys hotel", "Girls delux hostel"
+        }, fieldFont);
+
+        gbc.gridwidth = 1;
+        gbc.insets = new Insets(12, 10, 12, 10);
+
+        addRow(card, gbc, 1, "Student ID", id, labelFont, darkTextColor);
+        addRow(card, gbc, 2, "Full Name", name, labelFont, darkTextColor);
+        addRow(card, gbc, 3, "Contact No", phone, labelFont, darkTextColor);
+        addRow(card, gbc, 4, "Course", course, labelFont, darkTextColor);
+        addRow(card, gbc, 5, "Hostel Name", hostel, labelFont, darkTextColor);
+        addRow(card, gbc, 6, "Room Number", room, labelFont, darkTextColor);
+        addRow(card, gbc, 7, "Paid Fee", paid, labelFont, darkTextColor);
+
+        // BUTTON
+        JButton addBtn = createSolidBtn("Add Student", new Color(21,101,192));
+
+        gbc.gridx = 0;
+        gbc.gridy = 8;
+        gbc.gridwidth = 2;
+        gbc.insets = new Insets(30, 0, 0, 0);
         card.add(addBtn, gbc);
 
         add(card);
 
         generateID();
 
-        // 🔥 ADD BUTTON LOGIC
+        // 🔥 FOCUS FIX
+        name.requestFocus();
+
+        // LOGIC
         addBtn.addActionListener(e -> {
-
             try {
-
                 Connection con = DBConnection.getConnection();
-
                 String hostelName = hostel.getSelectedItem().toString();
 
-                int totalFee = 0;
-
-                if(hostelName.equals("Bafna boys hostel")) totalFee = 52500;
-                else if(hostelName.equals("RMD boys hostel")) totalFee = 72500;
-                else if(hostelName.equals("Lunkad boys hotel")) totalFee = 50000;
-                else if(hostelName.equals("Girls delux hostel")) totalFee = 70000;
+                int totalFee = switch (hostelName) {
+                    case "Bafna boys hostel" -> 52500;
+                    case "RMD boys hostel" -> 72500;
+                    case "Lunkad boys hotel" -> 50000;
+                    default -> 70000;
+                };
 
                 int paidFee = Integer.parseInt(paid.getText());
                 int remaining = totalFee - paidFee;
 
                 PreparedStatement pst = con.prepareStatement(
-                    "INSERT INTO student(student_name,phone,course,hostel_name,room_no,total_fee,paid_fee,remaining_fee) VALUES(?,?,?,?,?,?,?,?)"
+                        "INSERT INTO student(student_name,phone,course,hostel_name,room_no,total_fee,paid_fee,remaining_fee) VALUES(?,?,?,?,?,?,?,?)"
                 );
 
                 pst.setString(1, name.getText());
@@ -97,18 +131,13 @@ public class AddStudentPanel extends JPanel {
 
                 pst.executeUpdate();
 
-                JOptionPane.showMessageDialog(this,"Student Added Successfully ✅");
+                JOptionPane.showMessageDialog(this, "Student Added Successfully ✅");
 
-                // 🔥 REFRESH VIEW
                 ((ViewStudentPanel)frame.mainPanel.getComponent(1)).loadData();
-
-                // 🔥 REFRESH FEES
                 ((FeesPanel)frame.mainPanel.getComponent(3)).loadData();
 
-                // 🔥 SWITCH TO VIEW PAGE
                 frame.cl.show(frame.mainPanel, "VIEW");
 
-                // 🔄 RESET FORM
                 generateID();
                 name.setText("");
                 phone.setText("");
@@ -116,31 +145,75 @@ public class AddStudentPanel extends JPanel {
                 paid.setText("");
 
             } catch(Exception ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage());
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
             }
         });
     }
 
-    // 🔥 FIELD METHOD
-    void addField(JPanel panel, GridBagConstraints gbc, int y, String label, JComponent field, Font font) {
+    // ROW
+    private void addRow(JPanel panel, GridBagConstraints gbc, int y, String labelText, JComponent field, Font font, Color textColor) {
 
-        gbc.gridx = 0;
         gbc.gridy = y;
-        JLabel lbl = new JLabel(label);
+        gbc.gridx = 0;
+
+        JLabel lbl = new JLabel(labelText + " :");
         lbl.setFont(font);
+        lbl.setForeground(textColor);
         panel.add(lbl, gbc);
 
         gbc.gridx = 1;
-        field.setFont(font);
+        field.setPreferredSize(new Dimension(350, 42));
         panel.add(field, gbc);
     }
 
-    // 🔥 AUTO ID
+    // FIELD STYLE
+    private JTextField createStyledField(Font font, boolean editable) {
+        JTextField t = new JTextField();
+        t.setFont(font);
+        t.setEditable(editable);
+        t.setForeground(new Color(33, 33, 33));
+        t.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(180, 180, 180), 1),
+                BorderFactory.createEmptyBorder(5, 12, 5, 12)
+        ));
+        return t;
+    }
+
+    // COMBO FIXED
+    private JComboBox<String> createStyledCombo(String[] items, Font font) {
+        JComboBox<String> cb = new JComboBox<>(items);
+        cb.setFont(font);
+        cb.setBackground(Color.WHITE);
+
+        // 🔥 IMPORTANT FIX
+        cb.setRenderer(new DefaultListCellRenderer() {
+            public Component getListCellRendererComponent(JList<?> list, Object value,
+                                                          int index, boolean isSelected, boolean cellHasFocus) {
+                JLabel l = (JLabel) super.getListCellRendererComponent(
+                        list, value, index, isSelected, cellHasFocus);
+                l.setHorizontalAlignment(SwingConstants.LEFT); // 👈 FIXED
+                return l;
+            }
+        });
+
+        return cb;
+    }
+
+    // BUTTON
+    private JButton createSolidBtn(String text, Color bg) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        btn.setForeground(Color.WHITE);
+        btn.setBackground(bg);
+        btn.setFocusPainted(false);
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return btn;
+    }
+
     void generateID() {
         try {
             Connection con = DBConnection.getConnection();
             Statement st = con.createStatement();
-
             ResultSet rs = st.executeQuery("SELECT MAX(student_id) FROM student");
 
             if(rs.next()) {

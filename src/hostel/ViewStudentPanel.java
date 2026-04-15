@@ -1,7 +1,7 @@
 package hostel;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.table.*;
 import java.awt.*;
 import java.sql.*;
 
@@ -13,16 +13,73 @@ public class ViewStudentPanel extends JPanel {
     public ViewStudentPanel(Dashboard frame) {
 
         setLayout(new BorderLayout());
+        setBackground(new Color(230,235,245));
+
+        // TITLE
+        JLabel title = new JLabel("Student Records", JLabel.CENTER);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        title.setForeground(Color.WHITE);
+        title.setOpaque(true);
+        title.setBackground(new Color(52,152,219));
+        title.setPreferredSize(new Dimension(100,60));
+
+        add(title, BorderLayout.NORTH);
 
         model = new DefaultTableModel(
-            new String[]{"ID","Name","Phone","Course","Hostel","Room"},0
-        );
+                new String[]{"ID","Name","Course","Hostel","Room","Paid","Remaining"},0);
 
         table = new JTable(model);
 
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        table.setRowHeight(30);
+        table.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        table.setSelectionBackground(new Color(41,128,185));
+        table.setGridColor(new Color(220,220,220));
 
-        loadData();  // first load
+        // 🔥 HEADER STYLE (FINAL FIX)
+        JTableHeader th = table.getTableHeader();
+        th.setPreferredSize(new Dimension(100, 35));
+
+        th.setDefaultRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value,
+                                                           boolean isSelected, boolean hasFocus,
+                                                           int row, int column) {
+
+                JLabel lbl = new JLabel(value.toString());
+                lbl.setOpaque(true);
+                lbl.setBackground(new Color(30, 60, 90)); // dark blue
+                lbl.setForeground(Color.WHITE);
+                lbl.setFont(new Font("Segoe UI", Font.BOLD, 15));
+                lbl.setHorizontalAlignment(JLabel.CENTER);
+                lbl.setBorder(BorderFactory.createEmptyBorder(8,10,8,10));
+
+                return lbl;
+            }
+        });
+
+        // ZEBRA EFFECT
+        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer(){
+            public Component getTableCellRendererComponent(JTable table,Object value,
+                                                           boolean isSelected, boolean hasFocus,
+                                                           int row, int col){
+                Component c = super.getTableCellRendererComponent(
+                        table,value,isSelected,hasFocus,row,col);
+
+                if(!isSelected){
+                    if(row%2==0) c.setBackground(new Color(245,248,252));
+                    else c.setBackground(Color.WHITE);
+                }
+
+                return c;
+            }
+        });
+
+        JScrollPane sp = new JScrollPane(table);
+        sp.setBorder(BorderFactory.createEmptyBorder(20,20,20,20));
+
+        add(sp, BorderLayout.CENTER);
+
+        loadData();
     }
 
     public void loadData() {
@@ -32,22 +89,22 @@ public class ViewStudentPanel extends JPanel {
 
             Connection con = DBConnection.getConnection();
             Statement st = con.createStatement();
-
             ResultSet rs = st.executeQuery("SELECT * FROM student");
 
-            while(rs.next()) {
+            while(rs.next()){
                 model.addRow(new Object[]{
-                    rs.getInt("student_id"),
-                    rs.getString("student_name"),
-                    rs.getString("phone"),
-                    rs.getString("course"),
-                    rs.getString("hostel_name"),
-                    rs.getInt("room_no")
+                        rs.getInt("student_id"),
+                        rs.getString("student_name"),
+                        rs.getString("course"),
+                        rs.getString("hostel_name"),
+                        rs.getInt("room_no"),
+                        rs.getInt("paid_fee"),
+                        rs.getInt("remaining_fee")
                 });
             }
 
-        } catch(Exception e) {
-            System.out.println(e);
+        } catch(Exception e){
+            JOptionPane.showMessageDialog(this,e.getMessage());
         }
     }
 }
